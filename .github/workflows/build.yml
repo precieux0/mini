@@ -1,0 +1,40 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install expo-cli
+        run: npm install -g expo-cli
+
+      - name: Configure environment
+        run: echo "EAS_TOKEN=secrets.EAS_TOKEN " >>GITHUB_ENV
+
+      - name: Build APK
+        run: expo build:android --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EAS_TOKEN }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: android-apk
+          path: |
+            *.apk
+            android/app/build/outputs/apk/**/*.apk
